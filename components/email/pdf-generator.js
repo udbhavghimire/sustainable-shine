@@ -165,8 +165,10 @@ export function generatePDFQuotation(bookingData) {
         description += `, including ${addOnDescriptions.join(", ")}`;
       }
 
-      // Calculate prices
-      const totalWithGST = bookingData.priceDetails.total;
+      // Calculate prices — first clean is full price; frequency discount
+      // (weekly/fortnightly/monthly general clean) applies from the 2nd clean only.
+      const discount = bookingData.priceDetails.discount || 0;
+      const totalWithGST = bookingData.priceDetails.total + discount;
       const priceBeforeGST = totalWithGST / 1.1;
       const gstAmount = totalWithGST - priceBeforeGST;
 
@@ -232,11 +234,11 @@ export function generatePDFQuotation(bookingData) {
 
       // ========== FOOTER ==========
       doc.setFont("helvetica", "normal");
-      doc.text("NISHAN SHAHI", 18, yPos);
+      doc.text("RUPAK GHIMIRE", 18, yPos);
       yPos += 7;
-      doc.text("BSB: 063-109", 18, yPos);
+      doc.text("BSB: 062-000", 18, yPos);
       yPos += 7;
-      doc.text("ACCOUNT : 1329 9784", 18, yPos);
+      doc.text("ACCOUNT : 2052 9119", 18, yPos);
 
       // Convert to buffer
       const pdfBuffer = Buffer.from(doc.output("arraybuffer"));
