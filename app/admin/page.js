@@ -21,7 +21,7 @@ function AdminDashboardContent() {
   const [bookings, setBookings] = useState([]);
   const [statistics, setStatistics] = useState(null);
   const [filter, setFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("date-desc");
+  const [sortBy, setSortBy] = useState("date-asc");
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [bookingDetails, setBookingDetails] = useState(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);

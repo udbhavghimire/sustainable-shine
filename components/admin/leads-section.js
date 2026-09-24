@@ -129,8 +129,8 @@ export default function LeadsSection({
               onChange={(e) => setSortBy(e.target.value)}
               className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
             >
-              <option value="date-desc">Date (Newest)</option>
-              <option value="date-asc">Date (Oldest)</option>
+              <option value="date-asc">Date (Soonest first)</option>
+              <option value="date-desc">Date (Furthest first)</option>
               <option value="created-desc">Created (Recent)</option>
             </select>
 
