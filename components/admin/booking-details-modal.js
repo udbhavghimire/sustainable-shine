@@ -109,15 +109,29 @@ export default function BookingDetailsModal({ booking, bookingDetails, isLoading
                     {details.service_details?.frequency || booking.frequency}
                   </p>
                   <p>
-                    <span className="font-medium">Preferred Date:</span>{" "}
-                    {details.service_details?.preferred_date ||
+                    <span className="font-medium">
+                      {booking.is_occurrence ? "This Visit:" : "Preferred Date:"}
+                    </span>{" "}
+                    {booking.occurrence_date ||
+                    details.service_details?.preferred_date ||
                     booking.selected_date
                       ? new Date(
-                          details.service_details?.preferred_date ||
-                            booking.selected_date
+                          `${String(
+                            booking.occurrence_date ||
+                              details.service_details?.preferred_date ||
+                              booking.selected_date,
+                          ).slice(0, 10)}T12:00:00`,
                         ).toLocaleDateString()
                       : "Not set"}
                   </p>
+                  {booking.is_occurrence && booking.original_selected_date && (
+                    <p>
+                      <span className="font-medium">First Clean:</span>{" "}
+                      {new Date(
+                        `${String(booking.original_selected_date).slice(0, 10)}T12:00:00`,
+                      ).toLocaleDateString()}
+                    </p>
+                  )}
                   {(details.service_details?.preferred_time || booking.selected_time) && (
                     <p>
                       <span className="font-medium">Preferred Time:</span>{" "}

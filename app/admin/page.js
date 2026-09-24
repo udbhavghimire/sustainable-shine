@@ -8,6 +8,7 @@ import LeadsSection from "@/components/admin/leads-section";
 import SuburbsSection from "@/components/admin/suburbs-section";
 import AnalyticsSection from "@/components/admin/analytics-section";
 import Navbar from "@/components/navbar";
+import { expandBookingsForDisplay, parseDateOnly } from "@/lib/recurrence";
 
 const API_BASE_URL = "https://api.sustainableshine.com.au/api";
 const BLOG_PROXY_URL = "/api/blog";
@@ -432,34 +433,40 @@ function AdminDashboardContent() {
     const weekEnd = new Date(today);
     weekEnd.setDate(weekEnd.getDate() + 7);
 
-    let filtered = [...bookings];
+    // Expand weekly / fortnightly / monthly into occurrence rows so they
+    // reappear on each service date (not just the original booking date).
+    let filtered = expandBookingsForDisplay(bookings, { today });
 
-    // Apply date filter
+    // Apply date filter against occurrence dates
     if (filter === "today") {
       filtered = filtered.filter((booking) => {
-        const bookingDate = new Date(booking.selected_date);
-        return bookingDate.toDateString() === today.toDateString();
+        const bookingDate = parseDateOnly(booking.selected_date);
+        return bookingDate && bookingDate.getTime() === today.getTime();
       });
     } else if (filter === "tomorrow") {
       filtered = filtered.filter((booking) => {
-        const bookingDate = new Date(booking.selected_date);
-        return bookingDate.toDateString() === tomorrow.toDateString();
+        const bookingDate = parseDateOnly(booking.selected_date);
+        return bookingDate && bookingDate.getTime() === tomorrow.getTime();
       });
     } else if (filter === "week") {
       filtered = filtered.filter((booking) => {
-        const bookingDate = new Date(booking.selected_date);
-        return bookingDate >= today && bookingDate <= weekEnd;
+        const bookingDate = parseDateOnly(booking.selected_date);
+        return bookingDate && bookingDate >= today && bookingDate <= weekEnd;
       });
     }
 
     // Apply sorting
     if (sortBy === "date-desc") {
       filtered.sort(
-        (a, b) => new Date(b.selected_date) - new Date(a.selected_date),
+        (a, b) =>
+          (parseDateOnly(b.selected_date)?.getTime() || 0) -
+          (parseDateOnly(a.selected_date)?.getTime() || 0),
       );
     } else if (sortBy === "date-asc") {
       filtered.sort(
-        (a, b) => new Date(a.selected_date) - new Date(b.selected_date),
+        (a, b) =>
+          (parseDateOnly(a.selected_date)?.getTime() || 0) -
+          (parseDateOnly(b.selected_date)?.getTime() || 0),
       );
     } else if (sortBy === "created-desc") {
       filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));

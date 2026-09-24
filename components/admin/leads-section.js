@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import StatCard from "./stat-card";
 import BookingDetailsModal from "./booking-details-modal";
+import { FREQUENCY_LABELS, isRecurringFrequency } from "@/lib/recurrence";
 
 const PAGE_SIZE = 20;
 
@@ -25,7 +26,7 @@ export default function LeadsSection({
   // Reset to page 1 whenever the filtered list changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [bookings.length, bookings[0]?.id]);
+  }, [bookings.length, bookings[0]?.occurrence_key || bookings[0]?.id]);
 
   const totalPages = Math.ceil(bookings.length / PAGE_SIZE);
   const paginatedBookings = bookings.slice(
@@ -33,33 +34,41 @@ export default function LeadsSection({
     currentPage * PAGE_SIZE,
   );
 
+  // Unique parent leads for status stats (recurring visits share one booking id)
+  const uniqueByStatus = (() => {
+    const map = new Map();
+    for (const b of bookings) {
+      if (!map.has(b.id)) map.set(b.id, b.status || "pending");
+    }
+    return [...map.values()];
+  })();
+  const uniqueLeadCount = uniqueByStatus.length;
+
   return (
     <div className="space-y-6">
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         <StatCard
-          title="Total Bookings"
-          value={bookings.length}
+          title="Total Leads"
+          value={uniqueLeadCount}
           icon="📊"
           color="blue"
         />
         <StatCard
           title="Pending"
-          value={
-            bookings.filter((b) => b.status === "pending" || !b.status).length
-          }
+          value={uniqueByStatus.filter((s) => s === "pending").length}
           icon="⏳"
           color="yellow"
         />
         <StatCard
           title="Confirmed"
-          value={bookings.filter((b) => b.status === "confirmed").length}
+          value={uniqueByStatus.filter((s) => s === "confirmed").length}
           icon="✅"
           color="green"
         />
         <StatCard
           title="Completed"
-          value={bookings.filter((b) => b.status === "completed").length}
+          value={uniqueByStatus.filter((s) => s === "completed").length}
           icon="🎉"
           color="purple"
         />
@@ -175,7 +184,7 @@ export default function LeadsSection({
               ) : (
                 paginatedBookings.map((booking) => (
                   <tr
-                    key={booking.id}
+                    key={booking.occurrence_key || booking.id}
                     className="hover:bg-gray-50 cursor-pointer"
                     onClick={() => handleViewBooking(booking)}
                   >
@@ -184,6 +193,12 @@ export default function LeadsSection({
                         {booking.full_name ||
                           `${booking.first_name} ${booking.last_name}`}
                       </div>
+                      {isRecurringFrequency(booking.frequency) && (
+                        <span className="inline-flex mt-1 items-center px-2 py-0.5 rounded text-xs font-medium bg-sky-100 text-sky-800">
+                          {FREQUENCY_LABELS[booking.frequency] || booking.frequency}
+                          {booking.is_occurrence ? " · visit" : ""}
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
@@ -193,7 +208,13 @@ export default function LeadsSection({
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
                         {booking.selected_date
-                          ? new Date(booking.selected_date).toLocaleDateString()
+                          ? (() => {
+                              const [y, m, d] = String(booking.selected_date)
+                                .slice(0, 10)
+                                .split("-")
+                                .map(Number);
+                              return new Date(y, m - 1, d).toLocaleDateString();
+                            })()
                           : "Not set"}
                       </div>
                       {booking.selected_time && (
@@ -276,7 +297,14 @@ export default function LeadsSection({
             <span className="font-medium">
               {Math.min(currentPage * PAGE_SIZE, bookings.length)}
             </span>{" "}
-            of <span className="font-medium">{bookings.length}</span> results
+            of <span className="font-medium">{bookings.length}</span> scheduled
+            visits
+            {uniqueLeadCount !== bookings.length && (
+              <span className="text-gray-400">
+                {" "}
+                ({uniqueLeadCount} leads)
+              </span>
+            )}
           </p>
           <div className="flex items-center gap-1">
             <button
