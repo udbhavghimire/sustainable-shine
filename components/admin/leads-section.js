@@ -213,7 +213,14 @@ export default function LeadsSection({
                                 .slice(0, 10)
                                 .split("-")
                                 .map(Number);
-                              return new Date(y, m - 1, d).toLocaleDateString();
+                              return new Date(y, m - 1, d).toLocaleDateString(
+                                "en-AU",
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                },
+                              );
                             })()
                           : "Not set"}
                       </div>

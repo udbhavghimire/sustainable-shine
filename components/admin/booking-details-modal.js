@@ -1,5 +1,27 @@
+import { FREQUENCY_LABELS, formatDisplayDate, getNearbyOccurrenceDates, isRecurringFrequency } from "@/lib/recurrence";
+
 export default function BookingDetailsModal({ booking, bookingDetails, isLoading, onClose }) {
   const details = bookingDetails || {};
+  const frequency =
+    booking.frequency ||
+    (typeof details.service_details?.frequency === "string"
+      ? Object.entries(FREQUENCY_LABELS).find(
+          ([, label]) =>
+            label.toLowerCase() ===
+            String(details.service_details.frequency).toLowerCase(),
+        )?.[0]
+      : null) ||
+    "once";
+  const visitDate =
+    booking.occurrence_date ||
+    details.service_details?.preferred_date ||
+    booking.selected_date;
+  const firstClean = booking.original_selected_date || booking.selected_date;
+  const nearbyDates =
+    isRecurringFrequency(frequency) && firstClean
+      ? getNearbyOccurrenceDates(firstClean, frequency, visitDate)
+      : [];
+  const visitKey = visitDate ? String(visitDate).slice(0, 10) : null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -106,31 +128,56 @@ export default function BookingDetailsModal({ booking, bookingDetails, isLoading
                   </p>
                   <p>
                     <span className="font-medium">Frequency:</span>{" "}
-                    {details.service_details?.frequency || booking.frequency}
+                    {FREQUENCY_LABELS[frequency] ||
+                      details.service_details?.frequency ||
+                      booking.frequency}
                   </p>
                   <p>
                     <span className="font-medium">
-                      {booking.is_occurrence ? "This Visit:" : "Preferred Date:"}
+                      {booking.is_occurrence
+                        ? "Visit you opened:"
+                        : "Preferred Date:"}
                     </span>{" "}
-                    {booking.occurrence_date ||
-                    details.service_details?.preferred_date ||
-                    booking.selected_date
-                      ? new Date(
-                          `${String(
-                            booking.occurrence_date ||
-                              details.service_details?.preferred_date ||
-                              booking.selected_date,
-                          ).slice(0, 10)}T12:00:00`,
-                        ).toLocaleDateString()
-                      : "Not set"}
+                    {formatDisplayDate(visitDate)}
                   </p>
-                  {booking.is_occurrence && booking.original_selected_date && (
+                  {isRecurringFrequency(frequency) && firstClean && (
                     <p>
-                      <span className="font-medium">First Clean:</span>{" "}
-                      {new Date(
-                        `${String(booking.original_selected_date).slice(0, 10)}T12:00:00`,
-                      ).toLocaleDateString()}
+                      <span className="font-medium">Series started:</span>{" "}
+                      {formatDisplayDate(firstClean)}
+                      <span className="block text-xs text-gray-500 mt-1">
+                        Weekly does not jump to this date — every{" "}
+                        {frequency === "weekly"
+                          ? "7 days"
+                          : frequency === "fortnightly"
+                            ? "14 days"
+                            : "month"}{" "}
+                        between is also listed in the leads table. This popup
+                        only shows the one row you clicked.
+                      </span>
                     </p>
+                  )}
+                  {nearbyDates.length > 0 && (
+                    <div className="pt-2">
+                      <p className="font-medium mb-1">Nearby visits:</p>
+                      <ul className="text-sm text-gray-700 space-y-0.5">
+                        {nearbyDates.map((d) => (
+                          <li
+                            key={d}
+                            className={
+                              d === visitKey
+                                ? "font-semibold text-emerald-700"
+                                : ""
+                            }
+                          >
+                            {formatDisplayDate(d)}
+                            {d === visitKey ? " ← this row" : ""}
+                            {d === String(firstClean).slice(0, 10)
+                              ? " (first)"
+                              : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                   {(details.service_details?.preferred_time || booking.selected_time) && (
                     <p>
