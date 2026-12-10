@@ -174,6 +174,27 @@ export async function POST(request) {
       await posthog.shutdown();
     }
 
+    const emailsSent =
+      businessEmailResult?.success && customerEmailResult?.success;
+
+    if (!emailsSent) {
+      const emailError =
+        businessEmailResult?.error ||
+        customerEmailResult?.error ||
+        "Failed to send booking emails";
+      return NextResponse.json(
+        {
+          success: false,
+          error: emailError,
+          businessEmail: businessEmailResult,
+          customerEmail: customerEmailResult,
+          django_saved: djangoSaved,
+          django_error: djangoError,
+        },
+        { status: 502 },
+      );
+    }
+
     return NextResponse.json({
       success: true,
       businessEmail: businessEmailResult,

@@ -205,6 +205,18 @@ export async function sendCustomerConfirmationEmail(resend, bookingData) {
       ],
     });
 
+    if (emailData?.error) {
+      console.error(
+        "❌ Resend rejected customer confirmation email:",
+        emailData.error,
+      );
+      return {
+        success: false,
+        error: emailData.error.message || "Failed to send customer email",
+        data: emailData,
+      };
+    }
+
     console.log("✅ Customer email sent successfully!", emailData);
     return {
       success: true,

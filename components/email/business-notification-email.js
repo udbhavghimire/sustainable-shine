@@ -493,6 +493,18 @@ export async function sendBusinessNotificationEmail(resend, bookingData) {
       html: htmlContent,
     });
 
+    if (emailData?.error) {
+      console.error(
+        "Resend rejected business notification email:",
+        emailData.error,
+      );
+      return {
+        success: false,
+        error: emailData.error.message || "Failed to send business email",
+        data: emailData,
+      };
+    }
+
     return {
       success: true,
       data: emailData,
