@@ -190,7 +190,7 @@ export async function sendCustomerConfirmationEmail(resend, bookingData) {
     // Send email with PDF attachment
     console.log("🔵 Sending email to:", customerEmail);
     const emailData = await resend.emails.send({
-      from: "Sustainable Shine Bookings <info@sustainableshine.com.au>",
+      from: "Sustainable Shine Bookings <bookings@sustainableshine.com.au>",
       to: [`${customerName} <${customerEmail}>`],
       replyTo: "info@sustainableshine.com.au",
       subject: `✓ Booking Confirmed - ${

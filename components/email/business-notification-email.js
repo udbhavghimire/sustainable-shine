@@ -484,7 +484,9 @@ export async function sendBusinessNotificationEmail(resend, bookingData) {
     const customerName = `${bookingData.firstName} ${bookingData.lastName}`.trim();
 
     const emailData = await resend.emails.send({
-      from: "Sustainable Shine Bookings <info@sustainableshine.com.au>",
+      // Use a distinct From address — same From/To (info@ → info@) often
+      // gets accepted by Resend but never appears in the admin inbox.
+      from: "Sustainable Shine Bookings <bookings@sustainableshine.com.au>",
       to: ["info@sustainableshine.com.au"],
       replyTo: `${customerName} <${customerEmail}>`,
       subject: `New Booking Request: ${
